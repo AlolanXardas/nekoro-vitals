@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "nekorovitals:chili_pepper_seeds",
+    "nekorovitals:habanero_pepper_seeds",
+    "nekorovitals:banana_pepper_seeds",
+    "nekorovitals:ghost_pepper_seeds",
+    "nekorovitals:jalapeno_pepper_seeds",
+    "nekorovitals:cayenne_pepper_seeds"
+  ]
+}

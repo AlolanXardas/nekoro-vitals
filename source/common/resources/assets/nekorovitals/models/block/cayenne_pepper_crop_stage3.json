@@ -1,0 +1,6 @@
+{
+  "parent": "nekorovitals:block/stake_crop",
+  "textures": {
+    "crop": "nekorovitals:block/cayenne_pepper_crop_stage3"
+  }
+}

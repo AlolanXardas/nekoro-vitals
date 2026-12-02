@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "nekorovitals",
+  "version": "${version}",
+  "name": "Nekoro Vitals",
+  "description": "Food variety, thirst, temperature and effects of Pokemon types.",
+  "authors": [
+    "Alolan Xardas"
+  ],
+  "license": "MIT",
+  "icon": "assets/nekorovitals/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.xardas.nekorovitals.fabric.NekoroVitalsFabric"
+    ],
+    "client": [
+      "dev.xardas.nekorovitals.fabric.NekoroVitalsFabricClient"
+    ]
+  },
+  "mixins": [
+    "nekorovitals.mixins.json",
+    "nekorovitals.fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

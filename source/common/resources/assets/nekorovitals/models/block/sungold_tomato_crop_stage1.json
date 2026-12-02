@@ -1,0 +1,6 @@
+{
+  "parent": "nekorovitals:block/stake_crop",
+  "textures": {
+    "crop": "nekorovitals:block/sungold_tomato_crop_stage1"
+  }
+}

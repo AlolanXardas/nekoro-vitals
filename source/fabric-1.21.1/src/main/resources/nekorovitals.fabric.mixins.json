@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.xardas.nekorovitals.fabric.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "FabricGuiMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

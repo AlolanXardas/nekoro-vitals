@@ -1,0 +1,6 @@
+{
+  "parent": "nekorovitals:block/stake_crop",
+  "textures": {
+    "crop": "nekorovitals:block/ghost_pepper_crop_stage0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "nekorovitals:chili_pepper",
+    "nekorovitals:habanero_pepper",
+    "nekorovitals:banana_pepper",
+    "nekorovitals:ghost_pepper",
+    "nekorovitals:jalapeno_pepper",
+    "nekorovitals:cayenne_pepper"
+  ]
+}

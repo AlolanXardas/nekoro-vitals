@@ -1,0 +1,6 @@
+{
+  "parent": "nekorovitals:block/stake_crop",
+  "textures": {
+    "crop": "nekorovitals:block/jalapeno_pepper_crop_stage0"
+  }
+}

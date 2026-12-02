@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "nekorovitals:crop_stake",
+    "nekorovitals:glacier_tomato_crop",
+    "nekorovitals:sungold_tomato_crop",
+    "nekorovitals:pear_tomato_crop",
+    "nekorovitals:snow_tomato_crop",
+    "nekorovitals:zebra_tomato_crop",
+    "nekorovitals:indigo_tomato_crop",
+    "nekorovitals:shiny_tomato_crop",
+    "nekorovitals:legendary_tomato_crop",
+    "nekorovitals:prismatic_tomato_crop",
+    "nekorovitals:chili_pepper_crop",
+    "nekorovitals:habanero_pepper_crop",
+    "nekorovitals:banana_pepper_crop",
+    "nekorovitals:ghost_pepper_crop",
+    "nekorovitals:jalapeno_pepper_crop",
+    "nekorovitals:cayenne_pepper_crop",
+    "nekorovitals:shiny_pepper_crop",
+    "nekorovitals:legendary_pepper_crop",
+    "nekorovitals:prismatic_pepper_crop"
+  ]
+}
