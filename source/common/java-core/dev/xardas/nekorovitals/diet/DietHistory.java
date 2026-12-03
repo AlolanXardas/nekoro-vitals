@@ -59,6 +59,18 @@ public final class DietHistory {
         while (meals.size() > rules.capacity()) meals.remove(meals.size() - 1);
     }
 
+    /** The remembered meals, newest first ("" = an empty meal); for the Vitals screen. */
+    public List<String> meals() {
+        return java.util.Collections.unmodifiableList(meals);
+    }
+
+    /** How many times the food is remembered now. */
+    public int times(String food) {
+        int n = 0;
+        for (String m : meals) if (m.equals(food)) n++;
+        return n;
+    }
+
     public boolean isEmpty() {
         return meals.isEmpty();
     }
@@ -119,9 +131,11 @@ public final class DietHistory {
      */
     public int appetite(String food, Rules rules) {
         int times = count(food, 0, rules);
-        if (times == 0) return 6;
-        if (!rules.favorite(food) && 1 - rules.repeatLoss() * times <= 0) return 0;
         double change = change(food, rules);
+        // a new food is dark green unless it lowers the score (a simple food in a rich diet): the frame must match
+        // the tooltip line (user, 2026-12-02)
+        if (times == 0 && change >= -SAME) return 6;
+        if (times > 0 && !rules.favorite(food) && 1 - rules.repeatLoss() * times <= 0) return 0;
         if (change >= big(rules)) return 5;
         if (change > SAME) return 4;
         if (change >= -SAME) return 3;

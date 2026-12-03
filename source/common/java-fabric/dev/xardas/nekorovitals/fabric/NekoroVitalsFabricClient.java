@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 
 import dev.xardas.nekorovitals.VitalsPayload;
 import dev.xardas.nekorovitals.client.ClientDiet;
@@ -39,6 +40,8 @@ public final class NekoroVitalsFabricClient implements ClientModInitializer {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, delta) ->
                     ClientDiet.renderInventory(s, graphics, mouseX, mouseY));
+            ScreenMouseEvents.allowMouseClick(screen).register((s, mouseX, mouseY, button) ->
+                    !ClientDiet.clickInventory(s, mouseX, mouseY, button));
             ScreenKeyboardEvents.afterKeyPress(screen).register((s, key, scancode, modifiers) ->
                     ClientDiet.onScreenKey(s, key, scancode));
         });

@@ -89,6 +89,7 @@ public final class VitalsPlayer {
                 drinks.add(entry);
             }
             tag.put("drinks", drinks);
+            tag.putDouble("meal_cost", thirstConfig.mealCost);
         }
         Platform.INSTANCE.sendToPlayer(player, new VitalsPayload(tag));
     }

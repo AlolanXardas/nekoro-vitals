@@ -44,9 +44,9 @@ public final class DietConfig {
               "favorite_after": 100,
               "favorite_score": 60,
 
-              // How many of the last meals are remembered (54 = a double chest). A score of 100 needs this many
-              // different foods in a row.
-              "meals": 54,
+              // How many of the last meals are remembered (1 to 256). A score of 100 needs this many different foods
+              // in a row. The Vitals screen shows them in rows of 10, so a multiple of 10 fills its rows.
+              "meals": 50,
 
               // A meal is worth 1, minus this much for each time the same food is already remembered: the 2nd time
               // 0.9, the 3rd 0.8 ... and nothing from the 11th time on.
@@ -167,7 +167,7 @@ public final class DietConfig {
         favoriteAfter = Math.max(2, JsonFile.integer(root, "favorite_after", 100));
         writeValues = JsonFile.bool(root, "write_values", false);
         favoriteScore = Math.max(0, Math.min(100, JsonFile.number(root, "favorite_score", 60)));
-        meals = Math.max(1, Math.min(256, JsonFile.integer(root, "meals", 54)));
+        meals = Math.max(1, Math.min(256, JsonFile.integer(root, "meals", 50)));
         repeatLoss = Math.max(0, Math.min(1, JsonFile.number(root, "repeat_loss", 0.1)));
         fullNutritionTimes = Math.max(1, Math.min(256, JsonFile.integer(root, "full_nutrition_times", 3)));
         nutritionLoss = Math.max(0, Math.min(1, JsonFile.number(root, "nutrition_loss", 0.15)));

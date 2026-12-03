@@ -13,6 +13,8 @@ public interface Platform {
 
     Path configDir();
 
+    boolean isModLoaded(String modId);
+
     /** Sends only when the player's game has this mod. */
     void sendToPlayer(ServerPlayer player, CustomPacketPayload payload);
 }

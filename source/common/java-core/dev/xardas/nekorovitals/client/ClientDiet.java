@@ -53,7 +53,7 @@ public final class ClientDiet {
 
     private static boolean known;
     private static final DietHistory history = new DietHistory();
-    private static DietHistory.Rules rules = new DietHistory.Rules(54, 0.1, 3, 0.15, 0.25, java.util.Map.of(), 2, "", 1.2);
+    private static DietHistory.Rules rules = new DietHistory.Rules(50, 0.1, 3, 0.15, 0.25, java.util.Map.of(), 2, "", 1.2);
     /** Food values from the server (foods not in it are worth 1). */
     private static java.util.Map<String, Double> values = java.util.Map.of();
     private static double score;
@@ -62,6 +62,13 @@ public final class ClientDiet {
     private static FoodFilter filter = FoodFilter.NONE;
     private static double eatBest = 1, eatPerPoint = 0, eatMax = 1;
     private static Boolean frames;
+
+    /** A tier as the server sent it, for the Vitals screen. */
+    public record Effect(String attribute, double amount, boolean percent) { }
+
+    public record TierInfo(String name, int from, double hunger, List<Effect> effects) { }
+
+    private static List<TierInfo> tiers = List.of();
 
     private ClientDiet() { }
 
@@ -84,7 +91,73 @@ public final class ClientDiet {
         eatBest = data.getDouble("eat_best");
         eatPerPoint = data.getDouble("eat_per_point");
         eatMax = data.getDouble("eat_max");
+        List<TierInfo> list = new java.util.ArrayList<>();
+        net.minecraft.nbt.ListTag tierList = data.getList("tiers", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        for (int i = 0; i < tierList.size(); i++) {
+            CompoundTag t = tierList.getCompound(i);
+            List<Effect> effects = new java.util.ArrayList<>();
+            net.minecraft.nbt.ListTag a = t.getList("attributes", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            for (int j = 0; j < a.size(); j++) {
+                CompoundTag e = a.getCompound(j);
+                effects.add(new Effect(e.getString("id"), e.getDouble("amount"), e.getBoolean("percent")));
+            }
+            list.add(new TierInfo(t.getString("name"), t.getInt("from"), t.getDouble("hunger"), List.copyOf(effects)));
+        }
+        list.sort(java.util.Comparator.comparingInt(TierInfo::from));
+        tiers = List.copyOf(list);
         appetites.clear();
+    }
+
+    // --- for the Vitals screen ---
+
+    public static boolean known() {
+        return known && !tier.isEmpty();
+    }
+
+    static double score() {
+        return score;
+    }
+
+    static String tier() {
+        return tier;
+    }
+
+    static List<TierInfo> tiers() {
+        return tiers;
+    }
+
+    static List<String> meals() {
+        return history.meals();
+    }
+
+    static int times(String food) {
+        return history.times(food);
+    }
+
+    static int capacity() {
+        return rules.meals();
+    }
+
+    static String favorite() {
+        return rules.favorite();
+    }
+
+    static Component tierName(String name) {
+        String key = "nekorovitals.diet.tier." + name;
+        return net.minecraft.locale.Language.getInstance().has(key) ? Component.translatable(key) : Component.literal(name);
+    }
+
+    static int color(double value) {
+        return gradient(value);
+    }
+
+    public static boolean frames() {
+        return framesOn();
+    }
+
+    public static void setFrames(boolean on) {
+        frames = on;
+        saveState();
     }
 
     /** Leaving a world forgets the data, so a server without the mod shows nothing. */
@@ -222,12 +295,32 @@ public final class ClientDiet {
         graphics.pose().popPose();
     }
 
+    private static final boolean RPG_DOT = dev.xardas.nekorovitals.Platform.INSTANCE.isModLoaded("nekororpg");
+
+    /** Where the inventory dot is, or null when it is not shown. */
+    private static int[] dot(Screen screen) {
+        if (!known || tier.isEmpty() || !(screen instanceof InventoryScreen inventory)) return null;
+        AbstractContainerScreenAccessor box = (AbstractContainerScreenAccessor) inventory;
+        // Nekoro mods stack their inventory dots in a fixed order: Nekoro RPG first, then this one
+        return new int[] {box.nekorovitals$leftPos() + 68, box.nekorovitals$topPos() + 10 + (RPG_DOT ? 7 : 0)};
+    }
+
+    /** A click on the inventory dot opens the Vitals screen; true when the click was used. */
+    public static boolean clickInventory(Screen screen, double mouseX, double mouseY, int button) {
+        int[] p = dot(screen);
+        if (p == null || button != 0 || !(mouseX >= p[0] - 1 && mouseX <= p[0] + 5 && mouseY >= p[1] - 1 && mouseY <= p[1] + 5)) return false;
+        Minecraft mc = Minecraft.getInstance();
+        mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        mc.setScreen(new VitalsScreen(screen));
+        return true;
+    }
+
     /** A dot at the top right of the player in the survival inventory; pointing at it shows the diet score. */
     public static void renderInventory(Screen screen, GuiGraphics graphics, int mouseX, int mouseY) {
-        if (!known || tier.isEmpty() || !(screen instanceof InventoryScreen inventory)) return;
-        AbstractContainerScreenAccessor box = (AbstractContainerScreenAccessor) inventory;
-        int x = box.nekorovitals$leftPos() + 68;
-        int y = box.nekorovitals$topPos() + 9;
+        int[] p = dot(screen);
+        if (p == null) return;
+        int x = p[0], y = p[1];
         int color = gradient(score);
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 200);
@@ -261,8 +354,7 @@ public final class ClientDiet {
     }
 
     private static Component tierName() {
-        String key = "nekorovitals.diet.tier." + tier;
-        return net.minecraft.locale.Language.getInstance().has(key) ? Component.translatable(key) : Component.literal(tier);
+        return tierName(tier);
     }
 
     /** A key pressed in a screen and not used by it; only inventory screens react, never while typing. */

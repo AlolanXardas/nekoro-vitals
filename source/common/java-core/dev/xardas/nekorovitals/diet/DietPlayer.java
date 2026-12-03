@@ -96,6 +96,11 @@ public final class DietPlayer {
         return history.eatTime(id, rules(), config.eatTimeBest, config.eatTimePerLostPoint, config.eatTimeMax);
     }
 
+    /** The name of the variety tier the player has now ("" with the food variety off). */
+    public String tierName() {
+        return appliedTier == null ? "" : appliedTier;
+    }
+
     public double hungerMultiplier() {
         return DietConfig.get().enabled ? hunger : 1;
     }

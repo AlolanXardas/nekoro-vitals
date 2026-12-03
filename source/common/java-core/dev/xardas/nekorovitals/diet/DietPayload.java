@@ -35,6 +35,25 @@ public record DietPayload(CompoundTag data) implements CustomPacketPayload {
         tag.putDouble("target", config.target);
         tag.putDouble("favorite_score", config.favoriteScore);
         tag.putString("favorite", favorite);
+        // the tiers and their effects, for the Vitals screen
+        net.minecraft.nbt.ListTag tiers = new net.minecraft.nbt.ListTag();
+        for (DietConfig.Tier t : config.tiers) {
+            CompoundTag e = new CompoundTag();
+            e.putString("name", t.name());
+            e.putInt("from", t.from());
+            e.putDouble("hunger", t.hunger());
+            net.minecraft.nbt.ListTag attributes = new net.minecraft.nbt.ListTag();
+            for (DietConfig.Bonus b : t.attributes()) {
+                CompoundTag a = new CompoundTag();
+                a.putString("id", b.attribute().toString());
+                a.putDouble("amount", b.amount());
+                a.putBoolean("percent", b.operation() != net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE);
+                attributes.add(a);
+            }
+            e.put("attributes", attributes);
+            tiers.add(e);
+        }
+        tag.put("tiers", tiers);
         if (values != null) {
             CompoundTag v = new CompoundTag();
             values.forEach(v::putDouble);

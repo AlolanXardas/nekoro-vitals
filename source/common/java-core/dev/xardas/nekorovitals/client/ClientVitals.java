@@ -52,6 +52,8 @@ public final class ClientVitals {
     private static boolean cold;
     private static int hungerProgress, thirstProgress;
     private static List<ThirstConfig.Drink> drinks = List.of();
+    /** thirst.json meal_cost: thirst points a food without a drink entry uses per hunger point. */
+    private static double mealCost;
 
     private ClientVitals() { }
 
@@ -80,8 +82,19 @@ public final class ClientVitals {
                 list.add(new ThirstConfig.Drink(ItemMatch.load(e, "items"), e.getInt("thirst")));
             }
             drinks = List.copyOf(list);
+            mealCost = data.getDouble("meal_cost");
         }
     }
+
+    // --- for the Vitals screen ---
+    static boolean thirstOn() { return known && thirstOn; }
+    static int thirst() { return thirst; }
+    static boolean temperatureOn() { return known && temperatureOn; }
+    static int temperature() { return temperature; }
+    /** Protection against the side the temperature is on now (cold below 0, heat above). */
+    static int protection() { return temperature < 0 ? coldProtection : heatProtection; }
+    /** Level of the Cold or Heat effect (0 = none). */
+    static int effectTier() { return tier; }
 
     public static void reset() {
         known = false;
@@ -172,13 +185,18 @@ public final class ClientVitals {
         RenderSystem.enableDepthTest();
     }
 
-    /** "Thirst: 3" (in drops) on drinks. */
+    /**
+     * "Thirst: 1.5" or "Thirst: -0.4" (in drops), as the server does it (ThirstPlayer.consumed): a drink entry alone,
+     * otherwise every food uses meal_cost per hunger point (user, 2026-12-02: show the minus too).
+     */
     public static void tooltip(ItemStack stack, List<Component> lines) {
-        if (!known || !thirstOn || drinks.isEmpty()) return;
+        if (!known || !thirstOn) return;
         ClientConfig.Show show = ClientConfig.get().thirstLine;
         if (show == ClientConfig.Show.NEVER) return;
-        Integer points = ThirstConfig.drink(drinks, stack);
-        if (points == null || points == 0) return;
+        Integer drink = ThirstConfig.drink(drinks, stack);
+        double points = drink != null ? drink : -mealNutrition(stack) * mealCost;
+        double drops = Math.round(points / 2.0 * 10) / 10.0;
+        if (drops == 0) return;
         if (show == ClientConfig.Show.SHIFT && !net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
             // the same "Hold Shift for more" line as the food lines, once
             boolean hint = lines.stream().anyMatch(line -> line.getContents()
@@ -190,10 +208,20 @@ public final class ClientVitals {
             }
             return;
         }
-        double drops = points / 2.0;
         String text = drops == Math.floor(drops) ? String.valueOf((long) drops) : String.valueOf(drops);
         lines.add(Component.translatable("nekorovitals.thirst.tooltip", text)
                 .withStyle(style -> style.withColor(TextColor.fromRgb(THIRST_COLOR))));
+    }
+
+    /** Hunger points one meal of this item gives (a cake item: one slice), 0 for anything else. */
+    private static int mealNutrition(ItemStack stack) {
+        net.minecraft.world.food.FoodProperties food = stack.get(net.minecraft.core.component.DataComponents.FOOD);
+        if (food != null) return food.nutrition();
+        if (stack.getItem() instanceof net.minecraft.world.item.BlockItem item
+                && dev.xardas.nekorovitals.diet.FoodBlocks.isFoodBlock(item.getBlock())) {
+            return dev.xardas.nekorovitals.diet.FoodBlocks.SLICE_NUTRITION;
+        }
+        return 0;
     }
 
     /**

@@ -11,6 +11,11 @@ import dev.xardas.nekorovitals.Platform;
 
 public final class FabricPlatform implements Platform {
     @Override
+    public boolean isModLoaded(String modId) {
+        return net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(modId);
+    }
+
+    @Override
     public Path configDir() {
         return FabricLoader.getInstance().getConfigDir();
     }

@@ -37,6 +37,11 @@ public final class NeoForgeClient {
         });
         bus.addListener((ScreenEvent.Render.Post event) -> ClientDiet.renderInventory(event.getScreen(),
                 event.getGuiGraphics(), event.getMouseX(), event.getMouseY()));
+        bus.addListener((ScreenEvent.MouseButtonPressed.Pre event) -> {
+            if (ClientDiet.clickInventory(event.getScreen(), event.getMouseX(), event.getMouseY(), event.getButton())) {
+                event.setCanceled(true);
+            }
+        });
         // Post: only keys the screen did not use (so typing in a search box never switches anything)
         bus.addListener((ScreenEvent.KeyPressed.Post event) ->
                 ClientDiet.onScreenKey(event.getScreen(), event.getKeyCode(), event.getScanCode()));
