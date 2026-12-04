@@ -1,5 +1,7 @@
 package dev.xardas.nekorovitals.client;
 
+import dev.xardas.nekorolibrary.client.NekoroMenu;
+
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -295,43 +297,16 @@ public final class ClientDiet {
         graphics.pose().popPose();
     }
 
-    private static final boolean RPG_DOT = dev.xardas.nekorovitals.Platform.INSTANCE.isModLoaded("nekororpg");
-
-    /** Where the inventory dot is, or null when it is not shown. */
-    private static int[] dot(Screen screen) {
-        if (!known || tier.isEmpty() || !(screen instanceof InventoryScreen inventory)) return null;
-        AbstractContainerScreenAccessor box = (AbstractContainerScreenAccessor) inventory;
-        // Nekoro mods stack their inventory dots in a fixed order: Nekoro RPG first, then this one
-        return new int[] {box.nekorovitals$leftPos() + 68, box.nekorovitals$topPos() + 10 + (RPG_DOT ? 7 : 0)};
+    /** The Vitals dot: the diet score's color, or 0 before the server sent it. */
+    public static int dotColor() {
+        return known && !tier.isEmpty() ? 0xFF000000 | gradient(score) : 0;
     }
 
-    /** A click on the inventory dot opens the Vitals screen; true when the click was used. */
-    public static boolean clickInventory(Screen screen, double mouseX, double mouseY, int button) {
-        int[] p = dot(screen);
-        if (p == null || button != 0 || !(mouseX >= p[0] - 1 && mouseX <= p[0] + 5 && mouseY >= p[1] - 1 && mouseY <= p[1] + 5)) return false;
-        Minecraft mc = Minecraft.getInstance();
-        mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
-        mc.setScreen(new VitalsScreen(screen));
-        return true;
-    }
-
-    /** A dot at the top right of the player in the survival inventory; pointing at it shows the diet score. */
-    public static void renderInventory(Screen screen, GuiGraphics graphics, int mouseX, int mouseY) {
-        int[] p = dot(screen);
-        if (p == null) return;
-        int x = p[0], y = p[1];
+    public static java.util.List<Component> dotTooltip() {
+        if (!known || tier.isEmpty()) return java.util.List.of();
         int color = gradient(score);
-        graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, 200);
-        graphics.fill(x, y, x + 5, y + 5, 0xFF202020);
-        graphics.fill(x + 1, y + 1, x + 4, y + 4, 0xFF000000 | color);
-        graphics.pose().popPose();
-        if (mouseX >= x - 1 && mouseX <= x + 5 && mouseY >= y - 1 && mouseY <= y + 5) {
-            Component text = Component.translatable("nekorovitals.diet.score", tierName(), Math.round(score) + "%")
-                    .withStyle(style -> style.withColor(TextColor.fromRgb(color)));
-            graphics.renderTooltip(Minecraft.getInstance().font, text, mouseX, mouseY);
-        }
+        return java.util.List.of(Component.translatable("nekorovitals.diet.score", tierName(), Math.round(score) + "%")
+                .withStyle(style -> style.withColor(TextColor.fromRgb(color))));
     }
 
     /** Debug numbers (client.json "debug"): the food variety score, in its dot color. */
@@ -398,5 +373,10 @@ public final class ClientDiet {
         } catch (Exception e) {
             NekoroVitals.LOGGER.warn("Could not save {}", stateFile(), e);
         }
+    }
+
+    /** The Vitals menu, for VitalsClientApi (its constructor is not public). */
+    public static net.minecraft.client.gui.screens.Screen menu(net.minecraft.client.gui.screens.Screen parent) {
+        return new VitalsScreen(parent);
     }
 }

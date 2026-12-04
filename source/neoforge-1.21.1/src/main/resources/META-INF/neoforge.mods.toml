@@ -29,3 +29,10 @@ Food variety, thirst, temperature and effects of Pokemon types.
 
 [[mixins]]
     config = "nekorovitals.mixins.json"
+
+[[dependencies.nekorovitals]]
+    modId = "nekorolibrary"
+    type = "required"
+    versionRange = "[1,)"
+    ordering = "NONE"
+    side = "BOTH"

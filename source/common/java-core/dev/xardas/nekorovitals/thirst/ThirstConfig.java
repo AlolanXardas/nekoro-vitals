@@ -23,6 +23,10 @@ public final class ThirstConfig {
               // saturation on top, so 10 drains thirst slowly.
               "exhaustion_per_point": 10,
 
+              // Thirst exhaustion for every block a player breaks (mining, chopping, digging; not grass or flowers):
+              // 0.2 with exhaustion_per_point 10 = one point per 50 blocks. 0 = only the normal hunger drain.
+              "per_block_broken": 0.2,
+
               // Each meal takes this part of its hunger value from thirst (washing the food down): 0.25 means a bread
               // (5 hunger) takes about 1 point. Drinks below take nothing.
               "meal_cost": 0.25,
@@ -56,6 +60,7 @@ public final class ThirstConfig {
     public final boolean enabled;
     public final double exhaustionPerPoint;
     public final double mealCost;
+    public final double perBlockBroken;
     public final int waterSip;
     public final float damage;
     public final List<Drink> drinks;
@@ -64,6 +69,7 @@ public final class ThirstConfig {
         enabled = JsonFile.bool(root, "enabled", true);
         exhaustionPerPoint = Math.max(0.1, JsonFile.number(root, "exhaustion_per_point", 10));
         mealCost = Math.max(0, JsonFile.number(root, "meal_cost", 0.25));
+        perBlockBroken = Math.max(0, JsonFile.number(root, "per_block_broken", 0.2));
         waterSip = Math.max(0, Math.min(20, JsonFile.integer(root, "water_sip", 1)));
         damage = (float) Math.max(0, JsonFile.number(root, "damage", 1));
         List<Drink> all = new ArrayList<>(dev.xardas.nekorovitals.crops.CropsConfig.get().drinks());

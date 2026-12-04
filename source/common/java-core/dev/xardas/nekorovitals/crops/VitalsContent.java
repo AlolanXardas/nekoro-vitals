@@ -91,7 +91,10 @@ public final class VitalsContent {
                 .LootItemConditionType(GrassSeeds.CODEC));
 
         THROWN_TOMATO = r.entity("thrown_tomato", () -> EntityType.Builder.<ThrownTomato>of(ThrownTomato::new,
-                MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build("thrown_tomato"));
+                MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10)
+                // not saved with the chunk (a tomato in flight is simply gone); this also skips the data fixer
+                // lookup, which logs an error on Fabric for every modded entity
+                .noSave().build("thrown_tomato"));
     }
 
     /** Shiny and Prismatic shine like enchanted items; rare ones get a rarity name color. */

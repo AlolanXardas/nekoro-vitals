@@ -22,6 +22,7 @@ import dev.xardas.nekorovitals.diet.DietPayload;
 public final class NekoroVitalsFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        dev.xardas.nekorovitals.api.VitalsClientApi.register();
         KeyBindingHelper.registerKeyBinding(ClientDiet.FRAMES_KEY);
         EntityRendererRegistry.register(VitalsContent.THROWN_TOMATO.get(), ThrownItemRenderer::new);
         VitalsContent.CROPS.forEach(crop -> BlockRenderLayerMap.INSTANCE.putBlock(crop.get(), RenderType.cutout()));
@@ -38,10 +39,6 @@ public final class NekoroVitalsFabricClient implements ClientModInitializer {
             ClientVitals.tooltip(stack, lines);
         });
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, delta) ->
-                    ClientDiet.renderInventory(s, graphics, mouseX, mouseY));
-            ScreenMouseEvents.allowMouseClick(screen).register((s, mouseX, mouseY, button) ->
-                    !ClientDiet.clickInventory(s, mouseX, mouseY, button));
             ScreenKeyboardEvents.afterKeyPress(screen).register((s, key, scancode, modifiers) ->
                     ClientDiet.onScreenKey(s, key, scancode));
         });

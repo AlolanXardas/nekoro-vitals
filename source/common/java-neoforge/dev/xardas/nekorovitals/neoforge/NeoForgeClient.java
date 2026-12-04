@@ -24,6 +24,7 @@ public final class NeoForgeClient {
     private NeoForgeClient() { }
 
     public static void init(IEventBus modBus) {
+        dev.xardas.nekorovitals.api.VitalsClientApi.register();
         modBus.addListener((RegisterKeyMappingsEvent event) -> event.register(ClientDiet.FRAMES_KEY));
         dev.xardas.nekorovitals.diet.EatTime.client = ClientDiet::eatTime;
         ClientVitals.sender = PacketDistributor::sendToServer;
@@ -34,13 +35,6 @@ public final class NeoForgeClient {
         bus.addListener((ItemTooltipEvent event) -> {
             ClientDiet.tooltip(event.getItemStack(), event.getToolTip());
             ClientVitals.tooltip(event.getItemStack(), event.getToolTip());
-        });
-        bus.addListener((ScreenEvent.Render.Post event) -> ClientDiet.renderInventory(event.getScreen(),
-                event.getGuiGraphics(), event.getMouseX(), event.getMouseY()));
-        bus.addListener((ScreenEvent.MouseButtonPressed.Pre event) -> {
-            if (ClientDiet.clickInventory(event.getScreen(), event.getMouseX(), event.getMouseY(), event.getButton())) {
-                event.setCanceled(true);
-            }
         });
         // Post: only keys the screen did not use (so typing in a search box never switches anything)
         bus.addListener((ScreenEvent.KeyPressed.Post event) ->
